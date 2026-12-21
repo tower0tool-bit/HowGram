@@ -67,7 +67,7 @@ jobs:
           sdkmanager "$CMAKE_PACKAGE"
 
       - name: Apply HowGram identity
-        run: python3 howgram-overlay/scripts/apply_branding.py
+        run: python3 ../howgram-overlay/scripts/apply_branding.py
         working-directory: exteragram
 
       - name: Configure private build credentials
