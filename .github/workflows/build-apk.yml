@@ -1,0 +1,83 @@
+name: Build HowGram APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/**"
+      - ".github/workflows/**"
+      - "README.md"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check required Telegram API credentials
+        env:
+          APP_ID: ${{ secrets.TELEGRAM_APP_ID }}
+          APP_HASH: ${{ secrets.TELEGRAM_APP_HASH }}
+        run: |
+          test -n "$APP_ID" || { echo "::error::Missing TELEGRAM_APP_ID repository secret"; exit 1; }
+          test -n "$APP_HASH" || { echo "::error::Missing TELEGRAM_APP_HASH repository secret"; exit 1; }
+
+      - name: Checkout HowGram build overlay
+        uses: actions/checkout@v4
+        with:
+          path: howgram-overlay
+
+      - name: Checkout exteraGram source and submodules
+        uses: actions/checkout@v4
+        with:
+          repository: exteraSquad/exteraGram
+          ref: main
+          path: exteragram
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build packages
+        run: |
+          sdkmanager "platforms;android-37" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;4.0.0"
+
+      - name: Apply HowGram identity
+        run: python3 howgram-overlay/scripts/apply_branding.py
+        working-directory: exteragram
+
+      - name: Configure private build credentials
+        env:
+          APP_ID: ${{ secrets.TELEGRAM_APP_ID }}
+          APP_HASH: ${{ secrets.TELEGRAM_APP_HASH }}
+        working-directory: exteragram
+        run: |
+          printf 'APP_ID = %s\nAPP_HASH = "%s"\nMAPS_V2_API = 0\n' "$APP_ID" "$APP_HASH" > API_KEYS
+          keytool -genkeypair -v -keystore TMessagesProj/config/exteraGram.jks \
+            -storepass howgram-ci-temporary -alias howgram -keypass howgram-ci-temporary \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=HowGram CI, OU=Build, O=HowGram, L=Unknown, ST=Unknown, C=US"
+
+      - name: Build ARM64 APK
+        working-directory: exteragram
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon --stacktrace :TMessagesProj:assembleLiteArm64Debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HowGram-arm64-debug
+          path: exteragram/TMessagesProj/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+          retention-days: 14
