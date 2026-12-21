@@ -47,9 +47,12 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: false
 
-      - name: Install Android build packages
+      - name: Accept Android SDK licenses and install build packages
         run: |
+          yes | sdkmanager --licenses >/dev/null
           sdkmanager "platforms;android-37" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;4.0.0"
 
       - name: Apply HowGram identity
