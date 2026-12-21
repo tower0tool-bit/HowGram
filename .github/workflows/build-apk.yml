@@ -76,7 +76,7 @@ jobs:
           APP_HASH: ${{ secrets.TELEGRAM_APP_HASH }}
         working-directory: exteragram
         run: |
-          printf 'APP_ID = %s\nAPP_HASH = "%s"\nMAPS_V2_API = 0\n' "$APP_ID" "$APP_HASH" > API_KEYS
+          printf 'APP_ID = %s\nAPP_HASH = "%s"\nMAPS_V2_API = 0\nSIGNING_KEY_STORE_PASSWORD = howgram-ci-temporary\nSIGNING_KEY_ALIAS = howgram\nSIGNING_KEY_PASSWORD = howgram-ci-temporary\n' "$APP_ID" "$APP_HASH" > API_KEYS
           keytool -genkeypair -v -keystore TMessagesProj/config/exteraGram.jks \
             -storepass howgram-ci-temporary -alias howgram -keypass howgram-ci-temporary \
             -keyalg RSA -keysize 2048 -validity 10000 \
