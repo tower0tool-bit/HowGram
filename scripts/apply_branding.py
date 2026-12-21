@@ -56,7 +56,7 @@ source, count = re.subn(
 if count != 1:
     raise SystemExit("Could not safely remove upstream community/link section from preferences")
 source, count = re.subn(
-    r"(?ms)^        CHANNEL,\n        FORUM,\n        CROWDIN,\n        COMMUNITY,\n        SOURCE_CODE;?",
+    r"(?ms)^        OTHER_CATEGORY,\n        CHANNEL,\n        FORUM,\n        CROWDIN,\n        COMMUNITY,\n        SOURCE_CODE;?",
     "        OTHER_CATEGORY;",
     source,
     count=1,
