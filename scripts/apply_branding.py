@@ -3,6 +3,7 @@
 from pathlib import Path
 import json
 import re
+import shutil
 
 root = Path.cwd()
 props = root / "gradle.properties"
@@ -36,4 +37,15 @@ if updated == 0:
     raise SystemExit("Could not safely locate exteraGram package in google-services.json")
 google_services.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
 
-print("Applied HowGram application ID, display name, and Google Services package.")
+# Replace the default adaptive launcher foreground with the HowGram artwork.
+# Keep upstream's adaptive icon XML/background and density resource layout.
+icon_source = Path("../howgram-overlay/assets/howgram-icon.webp")
+if not icon_source.is_file():
+    raise SystemExit(f"HowGram icon asset not found: {icon_source}")
+for density in ("mipmap-mdpi", "mipmap-hdpi", "mipmap-xhdpi", "mipmap-xxhdpi", "mipmap-xxxhdpi"):
+    icon_target = root / "TMessagesProj/src/main/res-appicons" / density / "ic_launcher_foreground.webp"
+    if not icon_target.is_file():
+        raise SystemExit(f"Could not locate launcher foreground resource: {icon_target}")
+    shutil.copyfile(icon_source, icon_target)
+
+print("Applied HowGram application ID, display name, launcher icon, and Google Services package.")
