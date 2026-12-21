@@ -59,7 +59,8 @@ import com.exteragram.messenger.preferences.appearance.AppearancePreferencesActi
 import com.exteragram.messenger.preferences.chats.ChatsPreferencesActivity
 import com.exteragram.messenger.preferences.components.HeaderSettingsCell
 import com.exteragram.messenger.useSystemIconShape
-import com.exteragram.messenger.utils.VibratorUtils
+import com.exteragram.messenger.utils.addIf
+import com.exteragram.messenger.utils.system.VibratorUtils
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.BuildVars
 import org.telegram.messenger.LocaleController.getString
