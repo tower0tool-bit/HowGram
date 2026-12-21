@@ -3,7 +3,7 @@
 from pathlib import Path
 import re
 
-root = Path(__file__).resolve().parents[1]
+root = Path.cwd()
 props = root / "gradle.properties"
 text = props.read_text(encoding="utf-8")
 text, count = re.subn(r"(?m)^APP_PACKAGE=.*$", "APP_PACKAGE=com.howgram.android", text)
